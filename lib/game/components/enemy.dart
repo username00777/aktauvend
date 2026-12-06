@@ -24,10 +24,10 @@ class PatrolEnemy extends PositionComponent {
   double _flapTime = 0;
 
   Rect get aabb => Rect.fromLTWH(
-        position.x + 4,
-        position.y + 4,
-        size.x - 8,
-        size.y - 8,
+        position.x + 7,
+        position.y + 7,
+        size.x - 14,
+        size.y - 12,
       );
 
   @override

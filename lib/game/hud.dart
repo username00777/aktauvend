@@ -19,115 +19,122 @@ class GameHudOverlay extends StatelessWidget {
     return SafeArea(
       child: Stack(
         children: [
-          // Верхняя панель статуса
+          // Верхняя панель статуса (защищена от переполнения на узких экранах)
           Positioned(
             top: 10,
             left: 14,
             right: 14,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Сердечки (3 жизни)
-                ValueListenableBuilder<int>(
-                  valueListenable: game.livesNotifier,
-                  builder: (_, lives, __) {
-                    return _HudPill(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(3, (i) {
-                          final full = i < lives;
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Icon(
-                              full
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded,
-                              color: full
-                                  ? AppColors.error
-                                  : AppColors.disabledGrey,
-                              size: 20,
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      // Сердечки (3 жизни)
+                      ValueListenableBuilder<int>(
+                        valueListenable: game.livesNotifier,
+                        builder: (_, lives, __) {
+                          return _HudPill(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: List.generate(3, (i) {
+                                final full = i < lives;
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 2),
+                                  child: Icon(
+                                    full
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    color: full
+                                        ? AppColors.error
+                                        : AppColors.disabledGrey,
+                                    size: 20,
+                                  ),
+                                );
+                              }),
                             ),
                           );
-                        }),
+                        },
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
 
-                // Собранные капли
-                ValueListenableBuilder<int>(
-                  valueListenable: game.dropsNotifier,
-                  builder: (_, drops, __) {
-                    return _HudPill(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.water_drop_rounded,
-                            color: AppColors.secondaryBlue,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '$drops',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.darkText,
+                      // Собранные капли
+                      ValueListenableBuilder<int>(
+                        valueListenable: game.dropsNotifier,
+                        builder: (_, drops, __) {
+                          return _HudPill(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.water_drop_rounded,
+                                  color: AppColors.secondaryBlue,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '$drops',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    color: AppColors.darkText,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
 
-                // Ключи-капли (только на уровне 4)
-                if (game.levelData.requiredKeys > 0) ...[
-                  ValueListenableBuilder<int>(
-                    valueListenable: game.keysNotifier,
-                    builder: (_, keys, __) {
-                      return _HudPill(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.key_rounded,
-                              color: AppColors.coinOrange,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$keys/${game.levelData.requiredKeys}',
+                      // Ключи-капли (только на уровне 4)
+                      if (game.levelData.requiredKeys > 0)
+                        ValueListenableBuilder<int>(
+                          valueListenable: game.keysNotifier,
+                          builder: (_, keys, __) {
+                            return _HudPill(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.key_rounded,
+                                    color: AppColors.coinOrange,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '$keys/${game.levelData.requiredKeys}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.darkText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+
+                      // Счёт
+                      ValueListenableBuilder<int>(
+                        valueListenable: game.scoreNotifier,
+                        builder: (_, score, __) {
+                          return _HudPill(
+                            child: Text(
+                              'Счёт: $score',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.darkText,
                               ),
                             ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                ],
-
-                // Счёт
-                ValueListenableBuilder<int>(
-                  valueListenable: game.scoreNotifier,
-                  builder: (_, score, __) {
-                    return _HudPill(
-                      child: Text(
-                        'Счёт: $score',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.darkText,
-                        ),
+                          );
+                        },
                       ),
-                    );
-                  },
+                    ],
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
 
                 // Кнопка паузы (48×48)
                 SizedBox(
@@ -154,7 +161,7 @@ class GameHudOverlay extends StatelessWidget {
 
           // Всплывающее игровое сообщение (например, о ключах/шлюзе)
           Positioned(
-            top: 72,
+            top: 66,
             left: 24,
             right: 24,
             child: ValueListenableBuilder<String?>(
@@ -184,29 +191,30 @@ class GameHudOverlay extends StatelessWidget {
             ),
           ),
 
-          // Мобильное управление снизу: ◀ ▶ слева, «Прыжок» справа
+          // Мобильное управление снизу (через Listener для идеального мультитача без отмены жестов)
           Positioned(
             left: 18,
             right: 18,
-            bottom: 18,
+            bottom: 16,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
                     _ControlPadButton(
-                      icon: Icons.arrow_left_rounded,
+                      icon: Icons.keyboard_arrow_left_rounded,
                       onPressChange: game.setLeftPressed,
                     ),
                     const SizedBox(width: 14),
                     _ControlPadButton(
-                      icon: Icons.arrow_right_rounded,
+                      icon: Icons.keyboard_arrow_right_rounded,
                       onPressChange: game.setRightPressed,
                     ),
                   ],
                 ),
-                GestureDetector(
-                  onTapDown: (_) => game.triggerJump(),
+                Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (_) => game.triggerJump(),
                   child: Container(
                     width: 82,
                     height: 82,
@@ -226,9 +234,9 @@ class GameHudOverlay extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.arrow_upward_rounded,
+                          Icons.keyboard_arrow_up_rounded,
                           color: Colors.white,
-                          size: 30,
+                          size: 32,
                         ),
                         Text(
                           'Прыжок',
@@ -276,7 +284,7 @@ class _HudPill extends StatelessWidget {
   }
 }
 
-class _ControlPadButton extends StatelessWidget {
+class _ControlPadButton extends StatefulWidget {
   const _ControlPadButton({
     required this.icon,
     required this.onPressChange,
@@ -286,21 +294,50 @@ class _ControlPadButton extends StatelessWidget {
   final void Function(bool pressed) onPressChange;
 
   @override
+  State<_ControlPadButton> createState() => _ControlPadButtonState();
+}
+
+class _ControlPadButtonState extends State<_ControlPadButton> {
+  final Set<int> _activePointers = <int>{};
+
+  void _handleDown(PointerDownEvent event) {
+    _activePointers.add(event.pointer);
+    setState(() {});
+    widget.onPressChange(true);
+  }
+
+  void _handleUpOrCancel(int pointer) {
+    _activePointers.remove(pointer);
+    setState(() {});
+    if (_activePointers.isEmpty) {
+      widget.onPressChange(false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => onPressChange(true),
-      onTapUp: (_) => onPressChange(false),
-      onTapCancel: () => onPressChange(false),
-      child: Container(
-        width: 66,
-        height: 66,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.88),
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.primaryBlue, width: 2.5),
-          boxShadow: AppTheme.cardShadow,
+    final pressed = _activePointers.isNotEmpty;
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: _handleDown,
+      onPointerUp: (e) => _handleUpOrCancel(e.pointer),
+      onPointerCancel: (e) => _handleUpOrCancel(e.pointer),
+      child: AnimatedScale(
+        scale: pressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 70),
+        child: Container(
+          width: 68,
+          height: 68,
+          decoration: BoxDecoration(
+            color: pressed
+                ? AppColors.softSurface
+                : Colors.white.withOpacity(0.90),
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.primaryBlue, width: 2.5),
+            boxShadow: AppTheme.cardShadow,
+          ),
+          child: Icon(widget.icon, size: 42, color: AppColors.primaryBlue),
         ),
-        child: Icon(icon, size: 42, color: AppColors.primaryBlue),
       ),
     );
   }

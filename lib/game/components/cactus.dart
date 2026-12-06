@@ -9,10 +9,10 @@ class CactusComponent extends PositionComponent {
   final Sprite? sprite;
 
   Rect get aabb => Rect.fromLTWH(
-        position.x + 5,
-        position.y + 4,
-        size.x - 10,
-        size.y - 4,
+        position.x + 8,
+        position.y + 8,
+        size.x - 16,
+        size.y - 8,
       );
 
   @override

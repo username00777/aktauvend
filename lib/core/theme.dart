@@ -132,14 +132,6 @@ class AppTheme {
           color: AppColors.darkText,
         ),
       ),
-      cardTheme: CardTheme(
-        color: AppColors.cardSurface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-        ),
-        margin: EdgeInsets.zero,
-      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.cardSurface,

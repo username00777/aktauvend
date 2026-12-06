@@ -15,10 +15,10 @@ class ObstacleComponent extends PositionComponent {
   final Sprite? sprite;
 
   Rect get aabb => Rect.fromLTWH(
-        position.x + 4,
-        position.y + 4,
-        size.x - 8,
-        size.y - 4,
+        position.x + 6,
+        position.y + 6,
+        size.x - 12,
+        size.y - 6,
       );
 
   @override

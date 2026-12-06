@@ -19,11 +19,11 @@ class DropPlayer extends PositionComponent {
   final Sprite? idleSprite;
   final Sprite? jumpSprite;
 
-  static const double moveSpeed = 195.0; // px/с (~180-200 px/с)
+  static const double moveSpeed = 205.0; // px/с
   static const double gravity = 1080.0;
-  static const double jumpVelocity = -485.0; // перепрыгивает пропасть >= 2.5 ширины героя
-  static const double coyoteDuration = 0.10;
-  static const double jumpBufferDuration = 0.12;
+  static const double jumpVelocity = -520.0; // перепрыгивает пропасть >= 2.5 ширины героя
+  static const double coyoteDuration = 0.11;
+  static const double jumpBufferDuration = 0.13;
 
   Vector2 velocity = Vector2.zero();
   bool isOnGround = false;
@@ -40,10 +40,10 @@ class DropPlayer extends PositionComponent {
   bool get isInvulnerable => _invulnerableTimer > 0;
 
   Rect get aabb => Rect.fromLTWH(
-        position.x + 4,
-        position.y + 4,
-        size.x - 8,
-        size.y - 4,
+        position.x + 7,
+        position.y + 6,
+        size.x - 14,
+        size.y - 6,
       );
 
   /// Запрос прыжка (с буфером для отзывчивого управления).

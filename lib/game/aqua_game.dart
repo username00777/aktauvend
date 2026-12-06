@@ -64,12 +64,16 @@ class AquaGame extends FlameGame with KeyboardEvents {
   final List<ObstacleComponent> _obstacles = [];
   final List<PatrolEnemy> _enemies = [];
 
+  static const double worldHeight = 540.0;
+
   double _cameraX = 0;
   int _deaths = 0;
   bool _finished = false;
   bool _leftPressed = false;
   bool _rightPressed = false;
   double _bannerTimer = 0;
+  GamePlatform? _standingPlatform;
+  late Vector2 _lastSafeCheckpoint;
 
   // Загруженные спрайты из assets/images/ (с безопасным fallback на null)
   Sprite? _bgSprite;
@@ -145,6 +149,11 @@ class AquaGame extends FlameGame with KeyboardEvents {
     _deaths = 0;
     _finished = false;
     _cameraX = 0;
+    _standingPlatform = null;
+    _lastSafeCheckpoint = Vector2(
+      levelData.playerSpawn.dx,
+      levelData.playerSpawn.dy,
+    );
 
     // 1. Подсказки обучения (уровень 1 и 4)
     for (final hint in levelData.hints) {
@@ -249,8 +258,16 @@ class AquaGame extends FlameGame with KeyboardEvents {
     camera.viewfinder.position = Vector2.zero();
   }
 
+  /// Сброс всех зажатых направлений (вызывается при открытии паузы).
+  void clearInputs() {
+    _leftPressed = false;
+    _rightPressed = false;
+    _player.moveDirection = 0;
+  }
+
   /// Перезапуск текущего уровня.
   void restartLevel() {
+    clearInputs();
     resumeEngine();
     _buildLevel();
   }
@@ -403,46 +420,64 @@ class AquaGame extends FlameGame with KeyboardEvents {
 
     if (_finished) return;
 
+    // 0. Если в прошлом кадре игрок стоял на движущейся платформе — переносим вместе с ней
+    if (_player.isOnGround && _standingPlatform != null) {
+      _player.position += _standingPlatform!.lastDelta;
+    }
+
     // 1. Шаг физики игрока
     final jumped = _player.stepPhysics(safeDt);
     if (jumped) {
+      _standingPlatform = null;
       audio.playJump();
     }
 
-    // 2. Движение по X + коллизии со стенами платформ
+    // 2. Движение по X + коллизии только с боковыми стенками земли
     _player.position.x += _player.velocity.x * safeDt;
     _player.position.x =
         _player.position.x.clamp(0, levelData.worldWidth - _player.size.x);
 
     for (final plat in _platforms) {
-      if (_player.aabb.overlaps(plat.aabb)) {
+      if (!plat.spec.isGround) continue;
+      final pRect = _player.aabb;
+      if (pRect.overlaps(plat.aabb) && pRect.bottom > plat.aabb.top + 10) {
         if (_player.velocity.x > 0) {
-          _player.position.x = plat.aabb.left - _player.size.x + 4;
+          _player.position.x = plat.aabb.left - (_player.size.x - 7);
         } else if (_player.velocity.x < 0) {
-          _player.position.x = plat.aabb.right - 4;
+          _player.position.x = plat.aabb.right - 7;
         }
       }
     }
 
-    // 3. Движение по Y + AABB-коллизии с платформами
+    // 3. Движение по Y + AABB-коллизии с платформами (парящие работают как one-way)
     final prevBottom = _player.position.y + _player.size.y;
     _player.position.y += _player.velocity.y * safeDt;
     bool landedThisFrame = false;
+    GamePlatform? newStandingPlatform;
 
     for (final plat in _platforms) {
       if (_player.aabb.overlaps(plat.aabb)) {
-        if (_player.velocity.y >= 0 && prevBottom <= plat.aabb.top + 18) {
+        final tolerance = 20.0 + plat.lastDelta.y.abs();
+        if (_player.velocity.y >= 0 && prevBottom <= plat.aabb.top + tolerance) {
           _player.position.y = plat.aabb.top - _player.size.y;
           _player.velocity.y = 0;
-          _player.position.x += plat.lastDelta.x;
           _player.notifyLanded();
           landedThisFrame = true;
-        } else if (_player.velocity.y < 0 && !plat.spec.isGround) {
-          _player.position.y = plat.aabb.bottom - 4;
-          _player.velocity.y = 0;
+          newStandingPlatform = plat;
+
+          // Обновляем безопасный чекпоинт на неподвижной земле вдали от обрыва
+          if (plat.spec.isGround &&
+              _player.position.x >= plat.aabb.left + 28 &&
+              _player.position.x + _player.size.x <= plat.aabb.right - 28) {
+            _lastSafeCheckpoint = Vector2(
+              _player.position.x,
+              plat.aabb.top - _player.size.y - 4,
+            );
+          }
         }
       }
     }
+    _standingPlatform = newStandingPlatform;
     if (!landedThisFrame) {
       _player.isOnGround = false;
     }
@@ -543,8 +578,10 @@ class AquaGame extends FlameGame with KeyboardEvents {
       }
     }
 
-    // 9. Плавное горизонтальное следование камеры за игроком
-    final viewW = size.x > 0 ? size.x : 800.0;
+    // 9. Авто-зум под высоту экрана и плавное горизонтальное следование камеры
+    final zoom = (size.y > 0 ? size.y / worldHeight : 1.0).clamp(0.45, 2.5);
+    camera.viewfinder.zoom = zoom;
+    final viewW = size.x > 0 ? size.x / zoom : 800.0;
     final targetCamX = (_player.position.x - viewW * 0.35)
         .clamp(0.0, math.max(0.0, levelData.worldWidth - viewW));
     _cameraX += (targetCamX - _cameraX) * math.min(1.0, safeDt * 7.5);
@@ -576,9 +613,9 @@ class AquaGame extends FlameGame with KeyboardEvents {
     if (livesNotifier.value <= 0) {
       _finishRun(victory: false);
     } else {
-      _player.resetAt(
-        Vector2(levelData.playerSpawn.dx, levelData.playerSpawn.dy),
-      );
+      _standingPlatform = null;
+      _player.resetAt(_lastSafeCheckpoint);
+      _syncDirection();
       _player.triggerInvulnerability();
     }
   }

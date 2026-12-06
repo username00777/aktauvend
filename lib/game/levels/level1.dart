@@ -13,49 +13,67 @@ const LevelData level1Data = LevelData(
   groundY: 420,
   playerSpawn: Offset(70, 350),
   finishX: 2110,
-  finishY: 348,
+  finishY: 344,
   hints: [
-    WorldHintSpec(110, 290, 'Двигайся ◀ ▶'),
+    WorldHintSpec(110, 290, 'Двигайся влево / вправо'),
     WorldHintSpec(470, 275, 'Прыгай!'),
-    WorldHintSpec(900, 250, 'Собирай капли 💧'),
+    WorldHintSpec(900, 220, 'Собирай капли'),
   ],
   platforms: [
     // Стартовая земля
     PlatformSpec(x: 0, y: 420, width: 520, height: 120, isGround: true),
-    // Пропасть №1 (~95 px)
+    // Пропасть №1 (95 px)
     PlatformSpec(x: 615, y: 420, width: 460, height: 120, isGround: true),
     // Парящие платформы
-    PlatformSpec(x: 760, y: 330, width: 140),
-    PlatformSpec(x: 940, y: 270, width: 140),
-    // Пропасть №2 (~100 px)
+    PlatformSpec(x: 750, y: 335, width: 140),
+    PlatformSpec(x: 930, y: 270, width: 140),
+    // Пропасть №2 (100 px)
     PlatformSpec(x: 1175, y: 420, width: 440, height: 120, isGround: true),
-    PlatformSpec(x: 1320, y: 325, width: 150),
-    // Пропасть №3 (~95 px)
+    PlatformSpec(x: 1295, y: 330, width: 150),
+    // Пропасть №3 (95 px)
     PlatformSpec(x: 1710, y: 420, width: 540, height: 120, isGround: true),
-    PlatformSpec(x: 1840, y: 330, width: 130),
+    PlatformSpec(x: 1900, y: 330, width: 140),
   ],
   drops: [
-    DropSpec(260, 375),
-    DropSpec(330, 375),
-    DropSpec(560, 320),
-    DropSpec(800, 285),
-    DropSpec(850, 285),
-    DropSpec(990, 225),
-    DropSpec(1260, 375),
-    DropSpec(1380, 280),
-    DropSpec(1510, 375),
-    DropSpec(1890, 285),
-    DropSpec(1990, 375),
+    DropSpec(230, 375),
+    DropSpec(295, 375),
+    DropSpec(555, 320),
+    DropSpec(790, 290),
+    DropSpec(840, 290),
+    DropSpec(975, 225),
+    DropSpec(1245, 375),
+    DropSpec(1345, 285),
+    DropSpec(1545, 375),
+    DropSpec(1940, 285),
+    DropSpec(2040, 375),
   ],
   coins: [
     CoinSpec(1015, 225),
-    CoinSpec(1425, 280),
-    CoinSpec(1920, 285),
+    CoinSpec(1395, 285),
+    CoinSpec(1985, 285),
   ],
   obstacles: [
-    ObstacleSpec(x: 410, y: 376, kind: ObstacleKind.cactus),
-    ObstacleSpec(x: 1460, y: 376, kind: ObstacleKind.cactus),
-    ObstacleSpec(x: 1785, y: 376, kind: ObstacleKind.cactus),
+    ObstacleSpec(
+      x: 380,
+      y: 372,
+      kind: ObstacleKind.cactus,
+      width: 36,
+      height: 48,
+    ),
+    ObstacleSpec(
+      x: 1475,
+      y: 372,
+      kind: ObstacleKind.cactus,
+      width: 36,
+      height: 48,
+    ),
+    ObstacleSpec(
+      x: 1805,
+      y: 372,
+      kind: ObstacleKind.cactus,
+      width: 36,
+      height: 48,
+    ),
   ],
   enemies: [],
 );

@@ -27,7 +27,8 @@ class PlayScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final progress = state.gameProgress;
-    final unlockedLevel = (progress?.level ?? 1).clamp(1, 4);
+    final rawProgressLevel = (progress?.level ?? 1).clamp(1, 5);
+    final playableLevel = rawProgressLevel.clamp(1, 4);
     final textTheme = Theme.of(context).textTheme;
 
     return SafeArea(
@@ -116,8 +117,8 @@ class PlayScreen extends StatelessWidget {
           // Список из 4 уровней
           ...List.generate(AppConstants.levelTitles.length, (index) {
             final levelNum = index + 1;
-            final isUnlocked = levelNum <= unlockedLevel;
-            final isCompleted = levelNum < unlockedLevel;
+            final isUnlocked = levelNum <= rawProgressLevel;
+            final isCompleted = levelNum < rawProgressLevel;
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: LevelTile(
@@ -133,11 +134,11 @@ class PlayScreen extends StatelessWidget {
 
           const SizedBox(height: 8),
           CustomButton(
-            label: '${AppConstants.playButton} — Уровень $unlockedLevel',
+            label: '${AppConstants.playButton} — Уровень $playableLevel',
             icon: Icons.play_arrow_rounded,
             color: AppColors.coinOrange,
             height: 58,
-            onPressed: () => _startLevel(context, unlockedLevel),
+            onPressed: () => _startLevel(context, playableLevel),
           ),
         ],
       ),

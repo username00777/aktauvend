@@ -136,7 +136,7 @@ class GameService {
 
       late GameProgress updatedProgress;
       if (progRows.isEmpty) {
-        final nextLevel = (levelId + 1).clamp(1, 4);
+        final nextLevel = (levelId + 1).clamp(1, 5);
         final progressId = await txn.insert('game_progress', {
           'user_id': userId,
           'level': nextLevel,
@@ -160,7 +160,7 @@ class GameService {
         final current = GameProgress.fromMap(progRows.first);
         final unlockedLevel =
             (levelId + 1 > current.level ? levelId + 1 : current.level)
-                .clamp(1, 4);
+                .clamp(1, 5);
         final bestScore = score > current.bestScore ? score : current.bestScore;
         final newLevelsCompleted = current.levelsCompleted + 1;
         final newDropsTotal = current.dropsCollected + dropsCollected;
