@@ -1,0 +1,45 @@
+name: aktauvend
+description: "AKTAUVEND — Smart Water & Rewards Platform со встроенной 2D-игрой «Путь одной капли»."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Состояние приложения
+  provider: ^6.1.2
+
+  # Локальная база данных SQLite
+  sqflite: ^2.3.3+1
+  sqflite_common_ffi: ^2.3.3
+  path: ^1.9.0
+
+  # Безопасность (SHA-256 хеширование паролей)
+  crypto: ^3.0.3
+
+  # 2D-движок игры и звук
+  flame: ^1.19.0
+  audioplayers: ^6.0.0
+
+  # Типографика и внешние ссылки (опционально для маршрутов)
+  google_fonts: ^6.2.1
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/app/
+    - assets/images/backgrounds/
+    - assets/images/objects/
+    - assets/images/player/
+    - assets/images/tiles/
